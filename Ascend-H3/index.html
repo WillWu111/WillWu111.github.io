@@ -1,0 +1,514 @@
+<!doctype html> <html lang="en">
+<head>
+  <meta charset="utf-8"/> <meta name="viewport" content="width=device-width, initial-scale=1"/> <meta name="theme-color" content="#111411"/> <meta name="description" content="Video results and comparisons for MiniMax-H3 on Ascend NPUs."/> <title>MiniMax-H3 on Ascend NPUs</title>     <style>
+:root {
+  color-scheme: dark light;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --ink: #141715;
+  --dark: #111411;
+  --paper: #f1f3ef;
+  --accent: #c2e890;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--dark); color: #f4f5f2; }
+button, select, input { font: inherit; }
+button, a, select { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+svg { display: block; flex: none; }
+img, video { display: block; max-width: 100%; }
+button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid #9ac85d; outline-offset: 4px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.content-width { width: min(100% - 96px, 1536px); margin-inline: auto; }
+
+.site-header { position: fixed; z-index: 5; top: 0; left: 0; width: 100%; height: 78px; padding: 0 48px; display: flex; justify-content: space-between; align-items: center; color: #fff; transition: background-color .2s; }
+.site-header.scrolled { background: rgba(17,20,17,.96); }
+#showcase, #comparison { scroll-margin-top: 78px; }
+.brand { display: inline-flex; align-items: center; font-size: 16px; font-weight: 650; line-height: 1; }
+.navigation { display: flex; align-items: center; gap: 34px; font-size: 13px; font-weight: 500; }
+.navigation a { opacity: .82; transition: opacity .2s; }
+.navigation a:hover { opacity: 1; }
+
+.hero { position: relative; height: min(860px, calc(100svh - 120px)); min-height: 480px; overflow: hidden; isolation: isolate; background: #263832; }
+.hero-video, .hero-shade { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero-video { z-index: -2; object-fit: cover; }
+.hero-shade { z-index: -1; background: rgba(8, 14, 12, .33); }
+.hero-content { height: 100%; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; padding-bottom: clamp(72px, 10vh, 116px); }
+.video-label, .timecode { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+h1, h2, h3, p { margin: 0; }
+h1 { max-width: 1080px; font-size: 61px; line-height: 1.08; font-weight: 560; letter-spacing: 0; text-shadow: 0 2px 18px rgba(0,0,0,.24); }
+h1 span { color: rgba(255,255,255,.88); }
+.hero-link { margin-top: 34px; display: inline-flex; gap: 22px; align-items: center; padding: 0 0 10px; border-bottom: 1px solid rgba(255,255,255,.6); font-size: 13px; font-weight: 550; }
+.hero-link svg { transition: transform .2s; }
+.hero-link:hover svg { transform: translateY(3px); }
+
+.showcase-section { padding: 58px 0 112px; background: #111411; }
+.section-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 34px; }
+.section-heading h2 { font-size: 43px; line-height: 1.08; font-weight: 550; letter-spacing: 0; }
+.heading-period { color: #b3d781; }
+.showcase-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.showcase-tile { position: relative; display: block; width: 100%; padding: 0; overflow: hidden; aspect-ratio: 7 / 4; background: #292e29; color: #fff; border: 0; border-radius: 3px; text-align: left; }
+.showcase-tile:first-child { grid-column: span 2; grid-row: span 2; }
+.showcase-tile video { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+.showcase-tile:hover video { transform: scale(1.015); }
+.tile-shade { position: absolute; inset: 0; background: rgba(5, 9, 7, .25); opacity: 0; transition: opacity .2s; }
+.showcase-tile:hover .tile-shade, .showcase-tile:focus-visible .tile-shade { opacity: 1; }
+.tile-info { position: absolute; left: 20px; right: 20px; bottom: 18px; display: flex; align-items: end; justify-content: space-between; gap: 16px; opacity: 0; transform: translateY(4px); transition: opacity .2s, transform .2s; }
+.showcase-tile:hover .tile-info, .showcase-tile:focus-visible .tile-info { opacity: 1; transform: translateY(0); }
+.tile-name { font-size: 14px; font-weight: 550; }
+.tile-play { position: absolute; top: 18px; right: 18px; display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid rgba(255,255,255,.75); border-radius: 50%; opacity: 0; transition: opacity .2s; }
+.showcase-tile:hover .tile-play, .showcase-tile:focus-visible .tile-play { opacity: 1; }
+
+.comparison-section { padding: 98px 0 100px; background: var(--paper); color: var(--ink); }
+.comparison-heading { margin-bottom: 62px; }
+.comparison-heading h2 { font-size: 49px; }
+.comparison-heading .heading-period { color: #83a95b; }
+.versus { color: #a5aea1; font-weight: 350; }
+.case-bar { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: 19px; }
+.case-picker { flex: 1; min-width: 0; display: flex; align-items: center; gap: 22px; }
+.select-wrap { display: flex; align-items: center; min-width: 0; max-width: 400px; gap: 9px; }
+.select-wrap select { width: auto; max-width: 100%; padding: 3px 0; color: #1f2820; background: none; appearance: none; border: 0; font-size: 19px; font-weight: 570; cursor: pointer; }
+.select-wrap option { color: #141715; background: #f1f3ef; }
+.select-wrap svg { width: 15px; height: 15px; }
+.case-arrows { display: flex; flex: none; gap: 7px; }
+.icon-button { display: inline-grid; flex: none; padding: 0; place-items: center; border: 0; background: transparent; color: inherit; }
+.outline-button { width: 36px; height: 36px; border: 1px solid #c9d0c6; border-radius: 50%; color: #334033; transition: background .2s, border-color .2s; }
+.outline-button:hover { background: #dfe8d8; border-color: #aabca1; }
+.comparison-player { background: #141a16; color: #f3f6ef; }
+.comparison-videos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
+.comparison-side { position: relative; min-width: 0; background: #252a25; }
+.comparison-side video { width: 100%; aspect-ratio: 7 / 4; object-fit: contain; background: #1a1e1a; cursor: pointer; }
+.video-label { position: absolute; z-index: 1; top: 15px; left: 16px; display: flex; gap: 5px; align-items: center; padding: 8px 10px; background: rgba(15, 20, 16, .76); font-size: 12px; font-weight: 600; }
+.ours-label span { color: #ced8c7; }
+.missing-video { display: grid; width: 100%; aspect-ratio: 7 / 4; place-items: center; background: #242b25; color: #a9b4a6; font-size: 13px; }
+.player-toolbar { min-height: 57px; display: flex; align-items: center; gap: 16px; padding: 8px 15px; }
+.player-actions { display: flex; align-items: center; gap: 4px; }
+.player-button { width: 34px; height: 34px; color: #f3f5f1; border-radius: 3px; }
+.player-button:hover { background: rgba(255,255,255,.12); }
+#timeline { flex: 1; min-width: 30px; height: 18px; margin: 0; appearance: none; background: transparent; cursor: pointer; }
+#timeline::-webkit-slider-runnable-track { height: 3px; background: linear-gradient(to right, var(--accent) 0 var(--progress, 0%), #666e65 var(--progress, 0%) 100%); }
+#timeline::-moz-range-track { height: 3px; background: #666e65; }
+#timeline::-moz-range-progress { height: 3px; background: var(--accent); }
+#timeline::-webkit-slider-thumb { width: 10px; height: 10px; margin-top: -3.5px; appearance: none; border: 0; border-radius: 50%; background: #e7f5d6; }
+#timeline::-moz-range-thumb { width: 10px; height: 10px; border: 0; border-radius: 50%; background: #e7f5d6; }
+.timecode { flex: none; min-width: 76px; color: #a7b0a5; font-size: 10px; text-align: center; white-space: nowrap; }
+.speed-switch { display: flex; align-items: center; padding: 2px; border: 1px solid #59635a; border-radius: 3px; }
+.speed-switch button { width: 29px; height: 26px; padding: 0; border: 0; border-radius: 2px; background: transparent; color: #aab3a8; font-size: 11px; }
+.speed-switch button.active { background: #dae6d3; color: #1c291a; }
+.player-error { padding: 0 16px 12px; color: #e7b8a4; font-size: 13px; }
+.comparison-player:fullscreen { display: flex; flex-direction: column; justify-content: center; background: #101310; }
+.comparison-player:fullscreen .comparison-videos { width: 100%; }
+.prompt-row { min-height: 55px; padding: 15px 0 4px; border-bottom: 1px solid #d0d8cd; }
+.prompt-toggle { display: inline-flex; align-items: center; gap: 7px; padding: 0; border: 0; color: #586555; background: none; font-size: 12px; font-weight: 600; }
+.prompt-toggle svg { width: 13px; height: 13px; transition: transform .2s; }
+.prompt-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+#prompt-text { max-width: 950px; padding: 14px 0 17px; color: #626d60; font-size: 13px; line-height: 1.65; }
+.scene-strip { display: flex; gap: 10px; margin-top: 22px; padding-bottom: 12px; overflow-x: auto; scrollbar-color: #b2c0ad transparent; scrollbar-width: thin; scroll-snap-type: x proximity; }
+.scene-choice { flex: 0 0 168px; min-width: 0; padding: 0; border: 0; background: transparent; color: #616b5f; text-align: left; scroll-snap-align: start; }
+.scene-choice img { width: 100%; aspect-ratio: 7 / 4; object-fit: cover; border: 2px solid transparent; border-radius: 2px; filter: saturate(.8); transition: border-color .2s, filter .2s; }
+.scene-choice:hover img, .scene-choice[aria-current="true"] img { filter: none; }
+.scene-choice[aria-current="true"] img { border-color: #739b50; }
+.scene-choice span { display: block; overflow: hidden; margin-top: 8px; font-size: 11px; font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }
+.scene-choice[aria-current="true"] span { color: #283c22; }
+
+.footer { padding: 32px 0; background: #111411; color: #a3ada2; }
+.footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 10px; }
+.footer-brand { color: #f0f4ec; font-size: 15px; font-weight: 650; }
+.footer a { display: inline-flex; gap: 9px; align-items: center; color: #c2cbc0; font-size: 12px; }
+.footer a svg { width: 14px; height: 14px; transform: rotate(-90deg); }
+
+.video-dialog { width: min(1280px, calc(100% - 48px)); max-width: none; max-height: calc(100% - 48px); padding: 0; border: 1px solid #606a60; background: #151a16; color: #f6f8f4; }
+.video-dialog::backdrop { background: rgba(4, 7, 5, .88); }
+.dialog-top { height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 13px 0 18px; font-size: 14px; font-weight: 550; }
+.dialog-close { width: 34px; height: 34px; }
+.dialog-close:hover { background: #374037; }
+.video-dialog video { width: 100%; max-height: calc(100vh - 120px); background: #000; }
+
+@media (max-width: 900px) {
+  .content-width { width: min(100% - 56px, 1536px); }
+  .site-header { padding-inline: 28px; }
+  h1 { max-width: 780px; font-size: 47px; }
+  .showcase-section { padding: 58px 0 84px; }
+  .comparison-section { padding: 80px 0 84px; }
+  .section-heading h2 { font-size: 39px; }
+}
+@media (max-width: 600px) {
+  .content-width { width: calc(100% - 36px); }
+  .site-header { height: 66px; padding-inline: 18px; }
+  #showcase, #comparison { scroll-margin-top: 66px; }
+  .brand { font-size: 14px; }
+  .navigation { gap: 17px; font-size: 12px; }
+  .hero { height: calc(100svh - 110px); min-height: 440px; max-height: 740px; }
+  .hero-video { object-position: 54% center; }
+  .hero-content { padding-bottom: 95px; }
+  h1 { max-width: 520px; font-size: 32px; line-height: 1.13; }
+  .hero-link { margin-top: 25px; }
+  .showcase-section { padding: 46px 0 66px; }
+  .section-heading { gap: 12px; margin-bottom: 24px; }
+  .section-heading h2, .comparison-heading h2 { font-size: 32px; }
+  .showcase-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+  .showcase-tile:first-child { grid-column: span 2; grid-row: auto; }
+  .tile-info { left: 10px; right: 10px; bottom: 10px; }
+  .tile-name { font-size: 11px; }
+  .tile-play { top: 10px; right: 10px; width: 28px; height: 28px; }
+  .comparison-section { padding: 64px 0 66px; }
+  .comparison-heading { margin-bottom: 40px; }
+  .case-bar { gap: 10px; }
+  .case-picker { gap: 10px; }
+  .select-wrap select { font-size: 15px; }
+  .outline-button { width: 32px; height: 32px; }
+  .comparison-videos { grid-template-columns: 1fr; gap: 2px; }
+  .video-label { top: 10px; left: 10px; font-size: 12px; }
+  .player-toolbar { gap: 8px; padding-inline: 8px; }
+  .player-actions { gap: 0; }
+  .player-button { width: 30px; }
+  .timecode { min-width: 61px; font-size: 9px; }
+  .speed-switch button { width: 25px; font-size: 10px; }
+  .scene-choice { flex-basis: 130px; }
+  .footer-inner { flex-wrap: wrap; }
+  .video-dialog { width: calc(100% - 24px); max-height: calc(100% - 24px); }
+}
+@media (hover: none) {
+  .tile-info { opacity: 1; transform: none; }
+  .tile-info > * { text-shadow: 0 1px 4px #000; }
+}
+@media (max-width: 360px) {
+  h1 { font-size: 29px; }
+  .hero-content { padding-bottom: 78px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+</style></head> <body>
+  <header class="site-header" id="top">
+    <a class="brand" href="#top" aria-label="Ascend-H3, back to top">Ascend-H3</a> <nav class="navigation" aria-label="Main navigation">
+      <a href="#showcase">Showcase</a> <a href="#comparison">Comparison</a> </nav> </header> <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="video/posters/showcase_09_mountain_lake.jpg" aria-hidden="true">
+        <source src="video/showcase_09_mountain_lake.mp4" type="video/mp4"/> </video> <div class="hero-shade"></div> <div class="hero-content content-width">
+        <h1 id="hero-title">MiniMax-H3 on Ascend NPUs:<br/><span>Comprehensive Optimization for Efficient Deployment</span></h1> <a class="hero-link" href="#showcase">Explore the videos <span data-icon="arrowDown"></span></a> </div> </section> <section class="showcase-section" id="showcase" aria-labelledby="showcase-title">
+      <div class="content-width">
+        <div class="section-heading light-heading">
+          <h2 id="showcase-title">Visual results<span class="heading-period">.</span></h2> </div> <div class="showcase-grid" id="showcase-grid" aria-label="Videos from the paper's first figure"></div> </div> </section> <section class="comparison-section" id="comparison" aria-labelledby="comparison-title">
+      <div class="content-width">
+        <div class="section-heading comparison-heading">
+          <h2 id="comparison-title">Ours <span class="versus">/</span> Sol-H3<span class="heading-period">.</span></h2> </div> <div class="case-bar">
+          <div class="case-picker">
+            <div class="select-wrap">
+              <label class="sr-only" for="case-select">Choose a comparison scene</label> <select id="case-select" aria-label="Choose a comparison scene"></select> <span data-icon="chevronDown" aria-hidden="true"></span> </div> </div> <div class="case-arrows">
+            <button class="icon-button outline-button" type="button" id="previous-case" aria-label="Previous scene" title="Previous scene" data-icon="arrowLeft"></button> <button class="icon-button outline-button" type="button" id="next-case" aria-label="Next scene" title="Next scene" data-icon="arrowRight"></button> </div> </div> <div class="comparison-player" id="comparison-player">
+          <div class="comparison-videos">
+            <div class="comparison-side"><div class="video-label">SOL-H3</div><video id="sol-video" playsinline muted preload="metadata" aria-label="Sol-H3 comparison video"></video></div> <div class="comparison-side"><div class="video-label ours-label">OURS <span id="candidate-label" hidden>· CANDIDATE</span></div><video id="ours-video" playsinline muted preload="metadata" aria-label="Ours comparison video"></video><div class="missing-video" id="ours-unavailable" hidden>Ours video unavailable</div></div> </div> <div class="player-toolbar">
+            <div class="player-actions">
+              <button class="icon-button player-button" type="button" id="play-pause" aria-label="Play comparison" title="Play comparison" data-icon="play"></button> <button class="icon-button player-button" type="button" id="replay" aria-label="Replay comparison" title="Replay comparison" data-icon="replay"></button> </div> <label class="sr-only" for="timeline">Comparison playback position</label> <input id="timeline" type="range" min="0" max="1000" value="0" step="1" aria-label="Comparison playback position"/> <span class="timecode" id="timecode">0:00 / 0:05</span> <div class="player-actions right-actions">
+              <div class="speed-switch" role="group" aria-label="Playback speed"><button type="button" class="active" data-speed="1" aria-pressed="true">1×</button><button type="button" data-speed="2" aria-pressed="false">2×</button></div> <button class="icon-button player-button" type="button" id="fullscreen" aria-label="Enter fullscreen" title="Fullscreen" data-icon="expand"></button> </div> </div> <div class="player-error" id="player-error" role="status" hidden></div> </div> <div class="prompt-row"><button id="prompt-toggle" class="prompt-toggle" type="button" aria-expanded="false" aria-controls="prompt-text">Prompt <span data-icon="chevronDown"></span></button><p id="prompt-text" hidden></p></div> <div class="scene-strip" id="scene-strip" aria-label="Comparison scenes"></div> </div> </section> </main> <footer class="footer"><div class="content-width footer-inner"><span class="footer-brand">Ascend-H3</span><a href="#top">Back to top <span data-icon="arrowRight"></span></a></div></footer> <dialog class="video-dialog" id="video-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-top"><span id="dialog-title"></span><button class="icon-button dialog-close" type="button" id="dialog-close" aria-label="Close video" title="Close" data-icon="close"></button></div> <video id="dialog-video" controls loop playsinline preload="metadata"></video> </dialog> <script>
+window.SHOWCASE_DATA = {"showcase":[{"id":"background_01","title":"Forest Stream","video":"video/showcase_01_forest_stream.mp4","poster":"video/posters/showcase_01_forest_stream.jpg","sha256":"11e996aadf42ceaedbf1883d8debf676ec75717f6f741723741f8fb072be0e2b"},{"id":"teen_sunshine","title":"In the Sun","video":"video/showcase_02_teen_sunshine.mp4","poster":"video/posters/showcase_02_teen_sunshine.jpg","sha256":"a47440e5003a80d86f21fb8733f50a8ea11f1f2762282267b2c42ce741863350"},{"id":"VIDGEN5S_0169112","title":"Forest Cat","video":"video/showcase_03_spotted_cat.mp4","poster":"video/posters/showcase_03_spotted_cat.jpg","sha256":"a3b476ab82437a24f5fc7025d2846acff53876969e7b0771ee2a2d7102422164"},{"id":"VIDGEN5S_0412502","title":"Last Light","video":"video/showcase_04_white_hair_sunset.mp4","poster":"video/posters/showcase_04_white_hair_sunset.jpg","sha256":"046a28e597ea8b085b8906dd61ee4a045c6d85a99e6a9daebc031cac3104664f"},{"id":"ascend_h3_snow_01","title":"Ascend-H3 / Snow","video":"video/showcase_05_title_snow.mp4","poster":"video/posters/showcase_05_title_snow.jpg","sha256":"ff3a43349e36f73cecffa480b5e411d3a1421ec9d6b3f7add0de0a63b2c86983"},{"id":"ascend_h3_garden_01","title":"Ascend-H3 / Garden","video":"video/showcase_06_title_garden.mp4","poster":"video/posters/showcase_06_title_garden.jpg","sha256":"57818a5e4c963a3e768c6aa461c6a0f53c83e16f805511431a8ce093ed001e81"},{"id":"ascend_h3_grass_01","title":"Ascend-H3 / Meadow","video":"video/showcase_07_title_grass.mp4","poster":"video/posters/showcase_07_title_grass.jpg","sha256":"46f48a7a354abbc9c9940760c6e8326f53f13f2726071b752b1dc8dfe8b7499d"},{"id":"chinese_woman_garden","title":"Garden Portrait","video":"video/showcase_08_garden_woman.mp4","poster":"video/posters/showcase_08_garden_woman.jpg","sha256":"f3ce4c5593f4b8bfdb5f3d7c388f55cc5cb0f7b5fef6e02659ffd9bf65e189d1"},{"id":"background_02","title":"Mountain Lake","video":"video/showcase_09_mountain_lake.mp4","poster":"video/posters/showcase_09_mountain_lake.jpg","sha256":"8cb7a640877922c7b2761db32ddb80f69d469fd752b38a18c1571fda551326e1"}],"comparisons":[{"id":"subject_motion_09","title":"Coffee Art","prompt":"A barista tilts a white ceramic cup and pours a thin stream of steamed milk from a small steel pitcher, forming a simple white heart in brown coffee. Warm cafe lighting, tight overhead angle, steady hands, a single continuous close-up.","sol":{"video":"video/comparison_01_subject_motion_09_sol.mp4","poster":"video/posters/comparison_01_subject_motion_09_sol.jpg","sha256":"336ad7c8aa716dbaa74407ae7708e0d38026132ad981f55fec79f9c168c5786e","candidate":false},"ours":{"video":"video/comparison_01_subject_motion_09_ours.mp4","poster":"video/posters/comparison_01_subject_motion_09_ours.jpg","sha256":"e81b3dfefc921fb9b25be702a9740fd21d3776507cd25761e15620a864169247","candidate":true}},{"id":"subject_motion_01","title":"Red Fox","prompt":"A red fox trots across a shallow blanket of fresh snow, pauses beside a dark pine trunk, and turns its head toward the camera. Fine snow falls around its orange coat. A low tracking camera follows smoothly in a single continuous wildlife shot.","sol":{"video":"video/comparison_02_subject_motion_01_sol.mp4","poster":"video/posters/comparison_02_subject_motion_01_sol.jpg","sha256":"852803ef4bbfa1814cff09ecc312b541883c7b2fbcb61cccfe9fa8418f315c20","candidate":false},"ours":{"video":"video/comparison_02_subject_motion_01_ours.mp4","poster":"video/posters/comparison_02_subject_motion_01_ours.jpg","sha256":"31a1828d518f70c0ea3ea5a6171b74a25b8278262703011d715ae94d86c74fb7","candidate":true}},{"id":"quality_semantics_04","title":"Fennec Fox","prompt":"A fennec fox sits on a wind-shaped sand dune, raises its large ears, and blinks as a thin veil of sand skims past. Warm golden light outlines its pale fur. Intimate low-angle close-up with distant dunes softly blurred, a single continuous shot.","sol":{"video":"video/comparison_03_quality_semantics_04_sol.mp4","poster":"video/posters/comparison_03_quality_semantics_04_sol.jpg","sha256":"681702f7c6f8afffbbe4e687fbfff6648da8b1c0c23ccc24237d854af53da191","candidate":false},"ours":{"video":"video/comparison_03_quality_semantics_04_ours.mp4","poster":"video/posters/comparison_03_quality_semantics_04_ours.jpg","sha256":"b96f6381abb10fb8d96fe5c3d5699f0f5eee6fc5829409201d8594b4c62e37ea","candidate":true}},{"id":"VIDGEN5S_0198477","title":"Man and Cow","prompt":"Cinematic, a medium long shot captures a man in a crisp, unbuttoned white cotton shirt and matching white trousers leading a large black and white cow across a vibrant green grassy field. The man holds a thin, worn leather lead rope connected to the cow's halter, walking in a wide, steady circle while the cow moves in sync behind him. The background features several colorful canvas exhibition tents under a bright, natural daylight sky. The camera uses a tracking shot to follow their circular movement, keeping both subjects centered as the man gently guides the animal through the grass. The man periodically glances back at the cow, his facial expression neutral and focused on the task, while the cow keeps its head low, its hooves pressing into the turf with rhythmic, soft thuds.","sol":{"video":"video/comparison_04_VIDGEN5S_0198477_sol.mp4","poster":"video/posters/comparison_04_VIDGEN5S_0198477_sol.jpg","sha256":"42643a7fc1af1a2540e8a8487caf3ca9640e308d871de3090bbd84a4ec7a4bce","candidate":false},"ours":{"video":"video/comparison_04_VIDGEN5S_0198477_ours.mp4","poster":"video/posters/comparison_04_VIDGEN5S_0198477_ours.jpg","sha256":"2af532adfe1b35b00d7f5a12f673d0503a4288dc50b13a06f1afbfec72b2908b","candidate":false}},{"id":"VIDGEN5S_0784275","title":"Woman in the Desert","prompt":"Cinematic, the camera holds a Static Shot with an extreme wide angle, framing a vast, undulating desert landscape. In the midground, a solitary adult woman walks slowly from the left side of the frame toward the center. She has long dark hair blowing freely and wears a vibrant, crimson-red chiffon dress with a long, flowing skirt that billows intensely in the wind. The surrounding setting consists of endless, fine-grained sand with large, rolling dunes towering into the background. The lighting originates from the setting sun near the distant horizon, casting a strong, directional golden-amber glow across the scene and carving deep, elongated shadows on the leeward slopes of the dunes. As the woman continues her steady trek, she keeps her head faced forward, her arms swaying naturally, while the sheer red fabric of her dress forcefully whips backward against her legs, emphasizing her small scale against the immense environment.","sol":{"video":"video/comparison_05_VIDGEN5S_0784275_sol.mp4","poster":"video/posters/comparison_05_VIDGEN5S_0784275_sol.jpg","sha256":"48312dcaeaf229ece465f2dca8f8c603ea946aa728922e5c30932f94e21f3741","candidate":false},"ours":{"video":"video/comparison_05_VIDGEN5S_0784275_ours.mp4","poster":"video/posters/comparison_05_VIDGEN5S_0784275_ours.jpg","sha256":"5ffde90533e0b8392add05201eb5b8b62a87c59fc2819ec0d02b05a1486c3a98","candidate":false}},{"id":"VIDGEN5S_0242473","title":"Leopard","prompt":"Cinematic, a medium tracking shot taken at the animal's eye level, the camera trucks left at a steady speed to follow the subject perfectly. An adult leopard with a sleek, muscular build and a vibrant golden coat marked by distinct, sharp black rosettes occupies the center frame. The background is heavily blurred due to a shallow depth of field, rendering a lush natural habitat of dark green trees and dense foliage into soft, out-of-focus shapes. Warm, dappled sunlight filters down from the upper right, casting shifting highlights across the leopard's back as it passes through the natural canopy. The leopard walks smoothly and gracefully on all fours from the right side of the frame toward the left. Its large paws step rhythmically over a textured forest floor of dry brown leaves and low green ferns. With each fluid stride, its shoulder muscles ripple visibly beneath its spotted fur. The leopard keeps its head slightly lowered, its intense gaze fixed straight ahead, while its long tail sways gently behind it to maintain balance as it seamlessly navigates the vibrant surroundings.","sol":{"video":"video/comparison_06_VIDGEN5S_0242473_sol.mp4","poster":"video/posters/comparison_06_VIDGEN5S_0242473_sol.jpg","sha256":"c3ee3145e4102841dda429c32fc60dc20695f8a86a9b1e256529d2da0b25de2b","candidate":false},"ours":{"video":"video/comparison_06_VIDGEN5S_0242473_ours.mp4","poster":"video/posters/comparison_06_VIDGEN5S_0242473_ours.jpg","sha256":"40c7f598cc75535ed01d428e27ea106e16c79b4823c46873ca8cfbc80e1ad9c6","candidate":false}}]};
+</script><script>
+window.SHOWCASE_ICONS = {"arrowDown":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-arrow-down\" aria-hidden=\"true\">\u003cpath d=\"M12 5v14\">\u003c/path>\u003cpath d=\"m19 12-7 7-7-7\">\u003c/path>\u003c/svg>","arrowLeft":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-arrow-left\" aria-hidden=\"true\">\u003cpath d=\"m12 19-7-7 7-7\">\u003c/path>\u003cpath d=\"M19 12H5\">\u003c/path>\u003c/svg>","arrowRight":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-arrow-right\" aria-hidden=\"true\">\u003cpath d=\"M5 12h14\">\u003c/path>\u003cpath d=\"m12 5 7 7-7 7\">\u003c/path>\u003c/svg>","chevronDown":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-down\" aria-hidden=\"true\">\u003cpath d=\"m6 9 6 6 6-6\">\u003c/path>\u003c/svg>","play":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-play\" aria-hidden=\"true\">\u003cpolygon points=\"6 3 20 12 6 21 6 3\">\u003c/polygon>\u003c/svg>","pause":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-pause\" aria-hidden=\"true\">\u003crect x=\"14\" y=\"4\" width=\"4\" height=\"16\" rx=\"1\">\u003c/rect>\u003crect x=\"6\" y=\"4\" width=\"4\" height=\"16\" rx=\"1\">\u003c/rect>\u003c/svg>","replay":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-rotate-ccw\" aria-hidden=\"true\">\u003cpath d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\">\u003c/path>\u003cpath d=\"M3 3v5h5\">\u003c/path>\u003c/svg>","expand":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-maximize2\" aria-hidden=\"true\">\u003cpolyline points=\"15 3 21 3 21 9\">\u003c/polyline>\u003cpolyline points=\"9 21 3 21 3 15\">\u003c/polyline>\u003cline x1=\"21\" x2=\"14\" y1=\"3\" y2=\"10\">\u003c/line>\u003cline x1=\"3\" x2=\"10\" y1=\"21\" y2=\"14\">\u003c/line>\u003c/svg>","close":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-x\" aria-hidden=\"true\">\u003cpath d=\"M18 6 6 18\">\u003c/path>\u003cpath d=\"m6 6 12 12\">\u003c/path>\u003c/svg>","volumeOff":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-volume-x\" aria-hidden=\"true\">\u003cpath d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\">\u003c/path>\u003cline x1=\"22\" x2=\"16\" y1=\"9\" y2=\"15\">\u003c/line>\u003cline x1=\"16\" x2=\"22\" y1=\"9\" y2=\"15\">\u003c/line>\u003c/svg>","volumeOn":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-volume2\" aria-hidden=\"true\">\u003cpath d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\">\u003c/path>\u003cpath d=\"M16 9a5 5 0 0 1 0 6\">\u003c/path>\u003cpath d=\"M19.364 18.364a9 9 0 0 0 0-12.728\">\u003c/path>\u003c/svg>"};
+</script><script>
+(() => {
+  'use strict';
+
+  const data = window.SHOWCASE_DATA;
+  const icons = window.SHOWCASE_ICONS;
+  if (!data || !icons) return;
+  const $ = (id) => document.getElementById(id);
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const showIcon = (node, name) => { node.innerHTML = icons[name]; };
+  document.querySelectorAll('[data-icon]').forEach((node) => showIcon(node, node.dataset.icon));
+  const updateHeader = () => document.querySelector('.site-header').classList.toggle('scrolled', window.scrollY > 24);
+  updateHeader();
+  window.addEventListener('scroll', updateHeader, { passive: true });
+
+  if (reducedMotion) document.querySelector('.hero-video').pause();
+
+  const grid = $('showcase-grid');
+  const dialog = $('video-dialog');
+  const dialogVideo = $('dialog-video');
+  const galleryVideos = [];
+  let lastGalleryButton = null;
+
+  const galleryObserver = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
+    entries.forEach(({ target, isIntersecting }) => {
+      if (!target.src && isIntersecting) target.src = target.dataset.src;
+      if (isIntersecting && !reducedMotion && !dialog.open) target.play().catch(() => {});
+      else target.pause();
+    });
+  }, { rootMargin: '100px 0px', threshold: .05 }) : null;
+
+  data.showcase.forEach((item) => {
+    const button = document.createElement('button');
+    button.className = 'showcase-tile';
+    button.type = 'button';
+    button.setAttribute('aria-label', `Play ${item.title}`);
+    button.title = `Play ${item.title}`;
+    const video = document.createElement('video');
+    video.poster = item.poster;
+    video.dataset.src = item.video;
+    video.muted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.preload = 'none';
+    video.setAttribute('aria-hidden', 'true');
+    const shade = document.createElement('span');
+    shade.className = 'tile-shade';
+    const info = document.createElement('span');
+    info.className = 'tile-info';
+    const title = document.createElement('span');
+    title.className = 'tile-name';
+    title.textContent = item.title;
+    info.append(title);
+    const play = document.createElement('span');
+    play.className = 'tile-play';
+    play.setAttribute('aria-hidden', 'true');
+    showIcon(play, 'play');
+    button.append(video, shade, info, play);
+    button.addEventListener('click', () => {
+      lastGalleryButton = button;
+      galleryVideos.forEach((clip) => clip.pause());
+      $('dialog-title').textContent = item.title;
+      dialogVideo.poster = item.poster;
+      dialogVideo.src = item.video;
+      dialogVideo.muted = false;
+      dialog.showModal();
+      dialogVideo.play().catch(() => {});
+    });
+    grid.append(button);
+    galleryVideos.push(video);
+    if (galleryObserver) galleryObserver.observe(video);
+    else video.src = item.video;
+  });
+
+  $('dialog-close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener('close', () => {
+    dialogVideo.pause();
+    dialogVideo.removeAttribute('src');
+    dialogVideo.load();
+    if (lastGalleryButton) lastGalleryButton.focus({ preventScroll: true });
+    if (galleryObserver) {
+      galleryVideos.forEach((video) => { galleryObserver.unobserve(video); galleryObserver.observe(video); });
+    }
+  });
+
+  const sol = $('sol-video');
+  const ours = $('ours-video');
+  const videos = [sol, ours];
+  const player = $('comparison-player');
+  const playButton = $('play-pause');
+  const timeline = $('timeline');
+  const sceneSelect = $('case-select');
+  const strip = $('scene-strip');
+  const playerError = $('player-error');
+  const state = { index: 0, token: 0, ready: false, hasOurs: false, visible: false, desiredPlaying: false,
+    userPaused: false, duration: 0, speed: 1, frame: 0 };
+  const activeVideos = () => state.hasOurs ? videos : [sol];
+
+  data.comparisons.forEach((item, index) => {
+    const option = document.createElement('option');
+    option.value = String(index);
+    option.textContent = item.title;
+    sceneSelect.append(option);
+
+    const button = document.createElement('button');
+    button.className = 'scene-choice';
+    button.type = 'button';
+    button.setAttribute('aria-label', `Show ${item.title} comparison`);
+    button.setAttribute('aria-current', 'false');
+    const image = document.createElement('img');
+    image.src = (item.ours || item.sol).poster;
+    image.alt = '';
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    const name = document.createElement('span');
+    name.textContent = item.title;
+    button.append(image, name);
+    button.addEventListener('click', () => selectCase(index));
+    strip.append(button);
+  });
+  const sceneButtons = [...strip.querySelectorAll('.scene-choice')];
+
+  const formatTime = (seconds) => {
+    const value = Math.max(0, Math.floor(Number.isFinite(seconds) ? seconds : 0));
+    return `${Math.floor(value / 60)}:${String(value % 60).padStart(2, '0')}`;
+  };
+  const drawProgress = () => {
+    const time = Math.min(sol.currentTime || 0, state.duration || 0);
+    const fraction = state.duration > 0 ? time / state.duration : 0;
+    timeline.value = String(Math.round(fraction * 1000));
+    timeline.style.setProperty('--progress', `${fraction * 100}%`);
+    $('timecode').textContent = `${formatTime(time)} / ${formatTime(state.duration)}`;
+  };
+  const syncButton = () => {
+    const playing = state.desiredPlaying && state.ready && state.visible && !sol.paused;
+    showIcon(playButton, playing ? 'pause' : 'play');
+    playButton.setAttribute('aria-label', playing ? 'Pause comparison' : 'Play comparison');
+    playButton.title = playing ? 'Pause comparison' : 'Play comparison';
+  };
+  const pausePair = () => {
+    videos.forEach((video) => video.pause());
+    if (state.frame) cancelAnimationFrame(state.frame);
+    state.frame = 0;
+    syncButton();
+  };
+  const animatePair = () => {
+    if (!state.desiredPlaying || !state.visible || !state.ready) { state.frame = 0; return; }
+    const time = sol.currentTime;
+    if (state.duration && (time >= state.duration - .04 || sol.ended || (state.hasOurs && ours.ended))) {
+      activeVideos().forEach((video) => { video.currentTime = 0; });
+      activeVideos().forEach((video) => video.play().catch(() => {}));
+    } else if (state.hasOurs && Math.abs(time - ours.currentTime) > .1) {
+      ours.currentTime = Math.min(time, Math.max(0, state.duration - .05));
+    }
+    drawProgress();
+    state.frame = requestAnimationFrame(animatePair);
+  };
+  const playPair = async () => {
+    if (!state.ready || !state.visible || !state.desiredPlaying) { syncButton(); return; }
+    const token = state.token;
+    if (sol.currentTime >= state.duration - .05) activeVideos().forEach((video) => { video.currentTime = 0; });
+    else if (state.hasOurs) ours.currentTime = sol.currentTime;
+    activeVideos().forEach((video) => { video.playbackRate = state.speed; });
+    const result = await Promise.allSettled(activeVideos().map((video) => video.play()));
+    if (token !== state.token) return;
+    if (!state.desiredPlaying || !state.visible) { pausePair(); return; }
+    if (result.some((value) => value.status === 'rejected')) {
+      state.desiredPlaying = false;
+      pausePair();
+      syncButton();
+      return;
+    }
+    if (!state.frame) state.frame = requestAnimationFrame(animatePair);
+    syncButton();
+  };
+  const waitForMetadata = (video, token) => new Promise((resolve, reject) => {
+    if (video.readyState >= 1 && Number.isFinite(video.duration)) { resolve(); return; }
+    const cleanup = () => {
+      clearTimeout(timeout);
+      video.removeEventListener('loadedmetadata', loaded);
+      video.removeEventListener('error', failed);
+    };
+    const loaded = () => { cleanup(); resolve(); };
+    const failed = () => { cleanup(); reject(new Error('video')); };
+    const timeout = setTimeout(() => { cleanup(); reject(new Error('timeout')); }, 20000);
+    video.addEventListener('loadedmetadata', loaded, { once: true });
+    video.addEventListener('error', failed, { once: true });
+    if (token !== state.token) { cleanup(); reject(new Error('superseded')); }
+  });
+
+  async function selectCase(index) {
+    state.index = (index + data.comparisons.length) % data.comparisons.length;
+    const token = ++state.token;
+    const item = data.comparisons[state.index];
+    pausePair();
+    state.ready = false;
+    state.hasOurs = Boolean(item.ours);
+    state.duration = 0;
+    playerError.hidden = true;
+    sceneSelect.value = String(state.index);
+    $('prompt-text').textContent = item.prompt;
+    $('candidate-label').hidden = !item.ours?.candidate;
+    $('ours-unavailable').hidden = state.hasOurs;
+    ours.hidden = !state.hasOurs;
+    sceneButtons.forEach((button, position) => button.setAttribute('aria-current', String(position === state.index)));
+    const activeButton = sceneButtons[state.index];
+    if (activeButton) strip.scrollTo({ left: Math.max(0, activeButton.offsetLeft - strip.offsetLeft - 8), behavior: reducedMotion ? 'auto' : 'smooth' });
+    timeline.value = '0';
+    timeline.style.setProperty('--progress', '0%');
+    $('timecode').textContent = '0:00 / 0:00';
+    for (const [video, source] of [[sol, item.sol], [ours, item.ours]]) {
+      if (!source) { video.removeAttribute('src'); video.load(); continue; }
+      video.poster = source.poster;
+      video.src = source.video;
+      video.playbackRate = state.speed;
+      video.load();
+    }
+    try {
+      await Promise.all(activeVideos().map((video) => waitForMetadata(video, token)));
+      if (token !== state.token) return;
+      state.duration = Math.min(...activeVideos().map((video) => video.duration));
+      state.ready = Number.isFinite(state.duration) && state.duration > 0;
+      drawProgress();
+      if (state.desiredPlaying) playPair();
+      else syncButton();
+    } catch (_) {
+      if (token !== state.token) return;
+      state.desiredPlaying = false;
+      playerError.textContent = 'This video could not be loaded.';
+      playerError.hidden = false;
+      syncButton();
+    }
+  }
+
+  sceneSelect.addEventListener('change', () => selectCase(Number(sceneSelect.value)));
+  $('previous-case').addEventListener('click', () => selectCase(state.index - 1));
+  $('next-case').addEventListener('click', () => selectCase(state.index + 1));
+  playButton.addEventListener('click', () => {
+    if (state.desiredPlaying && !sol.paused) {
+      state.desiredPlaying = false;
+      state.userPaused = true;
+      pausePair();
+    } else {
+      state.desiredPlaying = true;
+      state.userPaused = false;
+      playPair();
+    }
+  });
+  videos.forEach((video) => video.addEventListener('click', () => playButton.click()));
+  $('replay').addEventListener('click', () => {
+    if (!state.ready) return;
+    activeVideos().forEach((video) => { video.currentTime = 0; });
+    state.desiredPlaying = true;
+    state.userPaused = false;
+    drawProgress();
+    playPair();
+  });
+  timeline.addEventListener('input', () => {
+    if (!state.ready) return;
+    const time = (Number(timeline.value) / 1000) * Math.max(0, state.duration - .04);
+    activeVideos().forEach((video) => { video.currentTime = time; });
+    drawProgress();
+  });
+  document.querySelectorAll('[data-speed]').forEach((button) => button.addEventListener('click', () => {
+    state.speed = Number(button.dataset.speed);
+    videos.forEach((video) => { video.playbackRate = state.speed; });
+    document.querySelectorAll('[data-speed]').forEach((item) => {
+      const active = item === button;
+      item.classList.toggle('active', active);
+      item.setAttribute('aria-pressed', String(active));
+    });
+  }));
+  $('fullscreen').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else if (player.requestFullscreen) player.requestFullscreen().catch(() => {});
+  });
+  const promptToggle = $('prompt-toggle');
+  promptToggle.addEventListener('click', () => {
+    const expanded = promptToggle.getAttribute('aria-expanded') === 'true';
+    promptToggle.setAttribute('aria-expanded', String(!expanded));
+    $('prompt-text').hidden = expanded;
+  });
+  if ('IntersectionObserver' in window) {
+    const playerObserver = new IntersectionObserver(([entry]) => {
+      state.visible = entry.isIntersecting;
+      if (state.visible) {
+        if (!state.userPaused && !reducedMotion) state.desiredPlaying = true;
+        if (state.desiredPlaying) playPair();
+      } else pausePair();
+    }, { threshold: .25 });
+    playerObserver.observe(player);
+  } else {
+    state.visible = true;
+  }
+  selectCase(0);
+})();
+
+</script></body> </html>

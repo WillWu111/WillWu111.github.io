@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111411">
+  <meta name="description" content="Video results and qualitative comparisons for SEE-Attn.">
+  <title>SEE-Attn: Simple, Effective, and Efficient Attention for MiniMax-H3 Video Generation</title>
+  <style>
+:root {
+  color-scheme: dark light;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --ink: #141715;
+  --dark: #111411;
+  --paper: #f1f3ef;
+  --accent: #c2e890;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--dark); color: #f4f5f2; }
+button, select, input { font: inherit; }
+button, a, select { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+svg { display: block; flex: none; }
+img, video { display: block; max-width: 100%; }
+button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid #9ac85d; outline-offset: 4px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.content-width { width: min(100% - 96px, 1536px); margin-inline: auto; }
+
+.site-header { position: fixed; z-index: 5; top: 0; left: 0; width: 100%; height: 78px; padding: 0 48px; display: flex; justify-content: space-between; align-items: center; color: #fff; transition: background-color .2s; }
+.site-header.scrolled { background: rgba(17,20,17,.96); }
+#showcase, #comparison { scroll-margin-top: 78px; }
+.brand { display: inline-flex; align-items: center; font-size: 16px; font-weight: 650; line-height: 1; }
+.navigation { display: flex; align-items: center; gap: 34px; font-size: 13px; font-weight: 500; }
+.navigation a { opacity: .82; transition: opacity .2s; }
+.navigation a:hover { opacity: 1; }
+
+.hero { position: relative; height: min(860px, calc(100svh - 120px)); min-height: 480px; overflow: hidden; isolation: isolate; background: #263832; }
+.hero-video, .hero-shade { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero-video { z-index: -2; object-fit: cover; }
+.hero-shade { z-index: -1; background: rgba(8, 14, 12, .33); }
+.hero-content { height: 100%; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; padding-bottom: clamp(72px, 10vh, 116px); }
+.video-label, .timecode { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+h1, h2, h3, p { margin: 0; }
+h1 { max-width: 1080px; font-size: 61px; line-height: 1.08; font-weight: 560; letter-spacing: 0; text-shadow: 0 2px 18px rgba(0,0,0,.24); }
+h1 span { color: rgba(255,255,255,.88); }
+.hero-link { margin-top: 34px; display: inline-flex; gap: 22px; align-items: center; padding: 0 0 10px; border-bottom: 1px solid rgba(255,255,255,.6); font-size: 13px; font-weight: 550; }
+.hero-link svg { transition: transform .2s; }
+.hero-link:hover svg { transform: translateY(3px); }
+
+.showcase-section { padding: 58px 0 112px; background: #111411; }
+.section-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 34px; }
+.section-heading h2 { font-size: 43px; line-height: 1.08; font-weight: 550; letter-spacing: 0; }
+.heading-period { color: #b3d781; }
+.showcase-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.showcase-tile { position: relative; display: block; width: 100%; padding: 0; overflow: hidden; aspect-ratio: 7 / 4; background: #292e29; color: #fff; border: 0; border-radius: 3px; text-align: left; }
+.showcase-tile:first-child { grid-column: span 2; grid-row: span 2; }
+.showcase-tile video { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+.showcase-tile:hover video { transform: scale(1.015); }
+.tile-shade { position: absolute; inset: 0; background: rgba(5, 9, 7, .25); opacity: 0; transition: opacity .2s; }
+.showcase-tile:hover .tile-shade, .showcase-tile:focus-visible .tile-shade { opacity: 1; }
+.tile-info { position: absolute; left: 20px; right: 20px; bottom: 18px; display: flex; align-items: end; justify-content: space-between; gap: 16px; opacity: 0; transform: translateY(4px); transition: opacity .2s, transform .2s; }
+.showcase-tile:hover .tile-info, .showcase-tile:focus-visible .tile-info { opacity: 1; transform: translateY(0); }
+.tile-name { font-size: 14px; font-weight: 550; }
+.tile-play { position: absolute; top: 18px; right: 18px; display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid rgba(255,255,255,.75); border-radius: 50%; opacity: 0; transition: opacity .2s; }
+.showcase-tile:hover .tile-play, .showcase-tile:focus-visible .tile-play { opacity: 1; }
+
+.comparison-section { padding: 98px 0 100px; background: var(--paper); color: var(--ink); }
+.comparison-heading { margin-bottom: 62px; }
+.comparison-heading h2 { font-size: 49px; }
+.comparison-heading .heading-period { color: #83a95b; }
+.versus { color: #a5aea1; font-weight: 350; }
+.case-bar { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: 19px; }
+.case-picker { flex: 1; min-width: 0; display: flex; align-items: center; gap: 22px; }
+.select-wrap { display: flex; align-items: center; min-width: 0; max-width: 400px; gap: 9px; }
+.select-wrap select { width: auto; max-width: 100%; padding: 3px 0; color: #1f2820; background: none; appearance: none; border: 0; font-size: 19px; font-weight: 570; cursor: pointer; }
+.select-wrap option { color: #141715; background: #f1f3ef; }
+.select-wrap svg { width: 15px; height: 15px; }
+.case-arrows { display: flex; flex: none; gap: 7px; }
+.icon-button { display: inline-grid; flex: none; padding: 0; place-items: center; border: 0; background: transparent; color: inherit; }
+.outline-button { width: 36px; height: 36px; border: 1px solid #c9d0c6; border-radius: 50%; color: #334033; transition: background .2s, border-color .2s; }
+.outline-button:hover { background: #dfe8d8; border-color: #aabca1; }
+.comparison-player { background: #141a16; color: #f3f6ef; }
+.comparison-videos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; }
+.comparison-side { position: relative; grid-column: span 2; min-width: 0; background: #252a25; }
+.comparison-side:nth-child(4) { grid-column: 2 / span 2; }
+.video-window { display: block; width: 100%; padding: 0; aspect-ratio: 7 / 4; overflow: hidden; border: 0; background: #1a1e1a; }
+.comparison-side video { width: 100%; height: 100%; object-fit: contain; background: #1a1e1a; cursor: pointer; transition: transform .2s ease; }
+.comparison-player.detail .comparison-side video { transform: scale(1.8); }
+.video-label { position: absolute; z-index: 1; top: 15px; left: 16px; display: flex; gap: 5px; align-items: center; padding: 8px 10px; background: rgba(15, 20, 16, .76); font-size: 12px; font-weight: 600; }
+.ours-label span { color: #ced8c7; }
+.missing-video { display: grid; width: 100%; aspect-ratio: 7 / 4; place-items: center; background: #242b25; color: #a9b4a6; font-size: 13px; }
+.player-toolbar { min-height: 57px; display: flex; align-items: center; gap: 16px; padding: 8px 15px; }
+.player-actions { display: flex; align-items: center; gap: 4px; }
+.player-button { width: 34px; height: 34px; color: #f3f5f1; border-radius: 3px; }
+.player-button:hover { background: rgba(255,255,255,.12); }
+#timeline { flex: 1; min-width: 30px; height: 18px; margin: 0; appearance: none; background: transparent; cursor: pointer; }
+#timeline::-webkit-slider-runnable-track { height: 3px; background: linear-gradient(to right, var(--accent) 0 var(--progress, 0%), #666e65 var(--progress, 0%) 100%); }
+#timeline::-moz-range-track { height: 3px; background: #666e65; }
+#timeline::-moz-range-progress { height: 3px; background: var(--accent); }
+#timeline::-webkit-slider-thumb { width: 10px; height: 10px; margin-top: -3.5px; appearance: none; border: 0; border-radius: 50%; background: #e7f5d6; }
+#timeline::-moz-range-thumb { width: 10px; height: 10px; border: 0; border-radius: 50%; background: #e7f5d6; }
+.timecode { flex: none; min-width: 76px; color: #a7b0a5; font-size: 10px; text-align: center; white-space: nowrap; }
+.speed-switch { display: flex; align-items: center; padding: 2px; border: 1px solid #59635a; border-radius: 3px; }
+.speed-switch button { width: 29px; height: 26px; padding: 0; border: 0; border-radius: 2px; background: transparent; color: #aab3a8; font-size: 11px; }
+.speed-switch button.active { background: #dae6d3; color: #1c291a; }
+.detail-button { height: 30px; padding: 0 10px; border: 1px solid #59635a; border-radius: 3px; background: transparent; color: #dce7d7; font-size: 12px; }
+.detail-button[aria-pressed="true"] { background: #dae6d3; color: #1c291a; }
+.player-error { padding: 0 16px 12px; color: #e7b8a4; font-size: 13px; }
+.comparison-player:fullscreen { display: flex; flex-direction: column; justify-content: safe center; overflow-y: auto; background: #101310; }
+.comparison-player:fullscreen .comparison-videos { width: 100%; }
+.prompt-row { min-height: 55px; padding: 15px 0 4px; border-bottom: 1px solid #d0d8cd; }
+.prompt-toggle { display: inline-flex; align-items: center; gap: 7px; padding: 0; border: 0; color: #586555; background: none; font-size: 12px; font-weight: 600; }
+.prompt-toggle svg { width: 13px; height: 13px; transition: transform .2s; }
+.prompt-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+#prompt-text { max-width: 950px; padding: 14px 0 17px; color: #626d60; font-size: 13px; line-height: 1.65; }
+.scene-strip { display: flex; gap: 10px; margin-top: 22px; padding-bottom: 12px; overflow-x: auto; scrollbar-color: #b2c0ad transparent; scrollbar-width: thin; scroll-snap-type: x proximity; }
+.scene-choice { flex: 0 0 168px; min-width: 0; padding: 0; border: 0; background: transparent; color: #616b5f; text-align: left; scroll-snap-align: start; }
+.scene-choice img { width: 100%; aspect-ratio: 7 / 4; object-fit: cover; border: 2px solid transparent; border-radius: 2px; filter: saturate(.8); transition: border-color .2s, filter .2s; }
+.scene-choice:hover img, .scene-choice[aria-current="true"] img { filter: none; }
+.scene-choice[aria-current="true"] img { border-color: #739b50; }
+.scene-choice span { display: block; overflow: hidden; margin-top: 8px; font-size: 11px; font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }
+.scene-choice[aria-current="true"] span { color: #283c22; }
+
+.footer { padding: 32px 0; background: #111411; color: #a3ada2; }
+.footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 10px; }
+.footer-brand { color: #f0f4ec; font-size: 15px; font-weight: 650; }
+.footer a { display: inline-flex; gap: 9px; align-items: center; color: #c2cbc0; font-size: 12px; }
+.footer a svg { width: 14px; height: 14px; transform: rotate(-90deg); }
+
+.video-dialog { width: min(1280px, calc(100% - 48px)); max-width: none; max-height: calc(100% - 48px); padding: 0; border: 1px solid #606a60; background: #151a16; color: #f6f8f4; }
+.video-dialog::backdrop { background: rgba(4, 7, 5, .88); }
+.dialog-top { height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 13px 0 18px; font-size: 14px; font-weight: 550; }
+.dialog-close { width: 34px; height: 34px; }
+.dialog-close:hover { background: #374037; }
+.video-dialog video { width: 100%; max-height: calc(100vh - 120px); background: #000; }
+
+@media (max-width: 900px) {
+  .content-width { width: min(100% - 56px, 1536px); }
+  .site-header { padding-inline: 28px; }
+  h1 { max-width: 780px; font-size: 47px; }
+  .showcase-section { padding: 58px 0 84px; }
+  .comparison-section { padding: 80px 0 84px; }
+  .section-heading h2 { font-size: 39px; }
+}
+@media (max-width: 600px) {
+  .content-width { width: calc(100% - 36px); }
+  .site-header { height: 66px; padding-inline: 18px; }
+  #showcase, #comparison { scroll-margin-top: 66px; }
+  .brand { font-size: 14px; }
+  .navigation { gap: 17px; font-size: 12px; }
+  .hero { height: calc(100svh - 110px); min-height: 440px; max-height: 740px; }
+  .hero-video { object-position: 54% center; }
+  .hero-content { padding-bottom: 95px; }
+  h1 { max-width: 520px; font-size: 32px; line-height: 1.13; }
+  .hero-link { margin-top: 25px; }
+  .showcase-section { padding: 46px 0 66px; }
+  .section-heading { gap: 12px; margin-bottom: 24px; }
+  .section-heading h2, .comparison-heading h2 { font-size: 32px; }
+  .showcase-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+  .showcase-tile:first-child { grid-column: span 2; grid-row: auto; }
+  .tile-info { left: 10px; right: 10px; bottom: 10px; }
+  .tile-name { font-size: 11px; }
+  .tile-play { top: 10px; right: 10px; width: 28px; height: 28px; }
+  .comparison-section { padding: 64px 0 66px; }
+  .comparison-heading { margin-bottom: 40px; }
+  .case-bar { gap: 10px; }
+  .case-picker { gap: 10px; }
+  .select-wrap select { font-size: 15px; }
+  .outline-button { width: 32px; height: 32px; }
+  .comparison-videos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
+  .comparison-side, .comparison-side:nth-child(4) { grid-column: auto; }
+  .video-label { top: 10px; left: 10px; font-size: 12px; }
+  .player-toolbar { gap: 8px; padding-inline: 8px; }
+  .player-actions { gap: 0; }
+  .player-button { width: 30px; }
+  .timecode { min-width: 61px; font-size: 9px; }
+  .speed-switch button { width: 25px; font-size: 10px; }
+  .detail-button { padding-inline: 7px; font-size: 11px; }
+  .scene-choice { flex-basis: 130px; }
+  .footer-inner { flex-wrap: wrap; }
+  .video-dialog { width: calc(100% - 24px); max-height: calc(100% - 24px); }
+}
+@media (hover: none) {
+  .tile-info { opacity: 1; transform: none; }
+  .tile-info > * { text-shadow: 0 1px 4px #000; }
+}
+@media (max-width: 360px) {
+  h1 { font-size: 29px; }
+  .hero-content { padding-bottom: 78px; }
+}
+@media (max-width: 420px) {
+  .comparison-videos { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+
+/* Four cases by five methods, with one synchronized control bar per case. */
+.comparison-heading { margin-bottom: 30px; align-items: center; }
+.matrix-global { display: flex; flex: none; align-items: center; gap: 8px; }
+.matrix-global .icon-button { width: 38px; height: 38px; border: 1px solid #c5cec2; border-radius: 50%; color: #273728; }
+.matrix-global .icon-button:hover { background: #dfe8d9; }
+.matrix-global .speed-switch { margin-left: 5px; border-color: #aab9a4; }
+.matrix-global .speed-switch button { color: #52614f; }
+.matrix-global .speed-switch button.active { background: #25382b; color: #f4f7f1; }
+.matrix-scroll { width: 100%; overflow-x: auto; overscroll-behavior-x: contain; border-top: 1px solid #c9d2c6; scrollbar-color: #a4b3a0 transparent; scrollbar-width: thin; }
+.matrix-table { width: 100%; min-width: 1060px; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+.matrix-table .matrix-case-column { width: 126px; }
+.matrix-table thead th { padding: 19px 4px 17px; color: #586557; font-size: 14px; font-weight: 600; text-align: left; }
+.matrix-table thead th:last-child { color: #253b25; }
+.matrix-table thead th:first-child { position: sticky; z-index: 4; left: 0; background: var(--paper); }
+.matrix-case-name { position: sticky; z-index: 3; left: 0; padding: 15px 16px 8px 0; vertical-align: top; background: var(--paper); color: #253027; font-size: 16px; font-weight: 600; line-height: 1.3; text-align: left; }
+.matrix-video-cell { padding: 0 3px 0 0; vertical-align: top; }
+.matrix-video-cell:last-child { padding-right: 0; }
+.matrix-video-button { position: relative; display: block; width: 100%; padding: 0; overflow: hidden; border: 0; border-radius: 2px; background: #222a23; color: #fff; aspect-ratio: 7 / 4; }
+.matrix-video-button video { display: block; width: 100%; height: 100%; object-fit: contain; transition: transform .2s; }
+.matrix-video-row.detail .matrix-video-button video { transform: scale(1.8); }
+.matrix-expand { position: absolute; z-index: 1; top: 8px; right: 8px; display: grid; width: 30px; height: 30px; place-items: center; background: rgba(15,20,16,.72); opacity: 0; transition: opacity .2s; }
+.matrix-expand svg { width: 15px; height: 15px; }
+.matrix-video-button:hover .matrix-expand, .matrix-video-button:focus-visible .matrix-expand { opacity: 1; }
+.matrix-control-gutter { position: sticky; z-index: 2; left: 0; padding: 0; background: var(--paper); }
+.matrix-control-cell { padding: 0 0 19px; }
+.matrix-controls { min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 6px 10px; background: #18201a; color: #f2f5f0; }
+.row-button { width: 32px; height: 32px; border-radius: 3px; }
+.row-button:hover { background: rgba(255,255,255,.12); }
+.matrix-seek { flex: 1; min-width: 40px; height: 18px; margin: 0 5px; appearance: none; background: transparent; cursor: pointer; }
+.matrix-seek::-webkit-slider-runnable-track { height: 3px; background: linear-gradient(to right, var(--accent) 0 var(--progress, 0%), #6a756b var(--progress, 0%) 100%); }
+.matrix-seek::-moz-range-track { height: 3px; background: #6a756b; }
+.matrix-seek::-moz-range-progress { height: 3px; background: var(--accent); }
+.matrix-seek::-webkit-slider-thumb { width: 10px; height: 10px; margin-top: -3.5px; appearance: none; border: 0; border-radius: 50%; background: #e7f5d6; }
+.matrix-seek::-moz-range-thumb { width: 10px; height: 10px; border: 0; border-radius: 50%; background: #e7f5d6; }
+.matrix-time { flex: none; color: #bcc8b8; font: 12px "SFMono-Regular", Consolas, monospace; white-space: nowrap; }
+.matrix-text-button { min-height: 32px; padding: 0 9px; border: 1px solid #687568; border-radius: 3px; background: transparent; color: #dbe7d9; font-size: 12px; }
+.matrix-text-button:hover, .matrix-text-button[aria-pressed="true"], .matrix-text-button[aria-expanded="true"] { background: #dae6d3; color: #1c291a; }
+.matrix-prompt-cell { padding: 0 0 20px; color: #536052; font-size: 14px; line-height: 1.65; }
+.matrix-prompt-cell p { max-width: 1000px; margin: 0; }
+.matrix-error { color: #f2b5a6; font-size: 12px; white-space: nowrap; }
+@media (max-width: 900px) {
+  .matrix-table { min-width: 1000px; }
+  .matrix-table .matrix-case-column { width: 108px; }
+  .matrix-case-name { font-size: 14px; }
+}
+@media (max-width: 600px) {
+  .comparison-heading { align-items: flex-start; flex-direction: column; gap: 18px; margin-bottom: 24px; }
+  .matrix-global .icon-button { width: 34px; height: 34px; }
+  .matrix-table { min-width: 930px; }
+  .matrix-table .matrix-case-column { width: 96px; }
+  .matrix-table thead th { font-size: 13px; }
+  .matrix-case-name { padding-right: 10px; font-size: 13px; }
+  .matrix-expand { opacity: .85; }
+}
+@media (prefers-reduced-motion: reduce) { .matrix-video-button video, .matrix-expand { transition-duration: .01ms; } }
+@media (min-width: 1160px) {
+  .matrix-scroll { overflow: visible; }
+  .matrix-table thead th { position: sticky; top: 78px; z-index: 4; background: var(--paper); }
+  .matrix-table thead th:first-child { z-index: 5; }
+}
+
+</style>
+  
+  
+  
+</head>
+<body>
+  <header class="site-header" id="top">
+    <a class="brand" href="#top" aria-label="SEE-Attn, back to top">SEE-Attn</a>
+    <nav class="navigation" aria-label="Main navigation"><a href="#showcase">Showcase</a><a href="#comparison">Comparison</a></nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="video/poster/01_Castle_and_Petals.jpg" aria-hidden="true"><source src="video/01_Castle_and_Petals.mp4" type="video/mp4"></video>
+      <div class="hero-shade"></div>
+      <div class="hero-content content-width">
+        <h1 id="hero-title">SEE-Attn:<br><span>Simple, Effective, and Efficient Attention<br>for MiniMax-H3 Video Generation</span></h1>
+        <a class="hero-link" href="#showcase">Explore the videos <span data-icon="arrowDown"></span></a>
+      </div>
+    </section>
+
+    <section class="showcase-section" id="showcase" aria-labelledby="showcase-title">
+      <div class="content-width">
+        <div class="section-heading"><h2 id="showcase-title">Visual results<span class="heading-period">.</span></h2></div>
+        <div class="showcase-grid" id="showcase-grid" aria-label="Videos from the paper's first figure"></div>
+      </div>
+    </section>
+
+    <section class="comparison-section" id="comparison" aria-labelledby="comparison-title">
+      <div class="content-width">
+        <div class="section-heading comparison-heading">
+          <h2 id="comparison-title">Qualitative comparison<span class="heading-period">.</span></h2>
+          <div class="matrix-global">
+            <button class="icon-button" type="button" id="play-all" aria-label="Play all comparisons" title="Play all" data-icon="play"></button>
+            <button class="icon-button" type="button" id="pause-all" aria-label="Pause all comparisons" title="Pause all" data-icon="pause"></button>
+            <div class="speed-switch" role="group" aria-label="Playback speed"><button type="button" class="active" data-matrix-speed="1" aria-pressed="true">1×</button><button type="button" data-matrix-speed="2" aria-pressed="false">2×</button></div>
+          </div>
+        </div>
+        <div class="matrix-scroll" role="region" aria-label="Video comparisons" tabindex="0">
+          <table class="matrix-table" id="matrix-table">
+            <colgroup><col class="matrix-case-column"><col span="5"></colgroup>
+            <thead><tr><th scope="col"><span class="sr-only">Case</span></th><th scope="col">Dense H3</th><th scope="col">VSA</th><th scope="col">Sol-H3</th><th scope="col">VDN</th><th scope="col">Ours</th></tr></thead>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer"><div class="content-width footer-inner"><span class="footer-brand">SEE-Attn</span><a href="#top">Back to top <span data-icon="arrowRight"></span></a></div></footer>
+  <dialog class="video-dialog" id="video-dialog" aria-labelledby="dialog-title"><div class="dialog-top"><span id="dialog-title"></span><button class="icon-button dialog-close" type="button" id="dialog-close" aria-label="Close video" title="Close" data-icon="close"></button></div><video id="dialog-video" controls loop playsinline preload="metadata"></video></dialog>
+<script>
+window.SEE_DATA = {"showcase":[{"id":"COOL50_047","title":"Castle and Petals","video":"video/01_Castle_and_Petals.mp4","poster":"video/poster/01_Castle_and_Petals.jpg","sha256":"bb848a536a73f1e2b60d2fe6bdd510302c3359e53ccf84f23c05311acb0ed8a3"},{"id":"BEARDED_MAN","title":"A Moment in the Sun","video":"video/02_A_Moment_in_the_Sun.mp4","poster":"video/poster/02_A_Moment_in_the_Sun.jpg","sha256":"cbabdf62c0eadc8f9b352a4261dca9e547f59aa06b995f5feff078651832f691"},{"id":"SEE_PAINTING","title":"Painting SEE","video":"video/03_Painting_SEE.mp4","poster":"video/poster/03_Painting_SEE.jpg","sha256":"c2f495e1de2f5ff683cac45bc7d15147a4eeb76080b0efec94e3987e50719ba8"},{"id":"COOL50_050","title":"Rocket Landing","video":"video/04_Rocket_Landing.mp4","poster":"video/poster/04_Rocket_Landing.jpg","sha256":"0c12b432aef0ce141b075d6103d87db9bf41d51d920167713c3aee8762b1709e"},{"id":"COOL50_002","title":"Castle Fireworks","video":"video/05_Castle_Fireworks.mp4","poster":"video/poster/05_Castle_Fireworks.jpg","sha256":"ebb7f44bc243b198d17c3c2768867b96535d5cef2d758026c3ec1a724fd625da"},{"id":"COOL50_019","title":"Mars Rover","video":"video/06_Mars_Rover.mp4","poster":"video/poster/06_Mars_Rover.jpg","sha256":"c0e4684b4e1964de214dc956874ed5b0a691d139b9b3be4a584b1f37fbf00a22"},{"id":"COOL50_021","title":"Airship Harbor","video":"video/07_Airship_Harbor.mp4","poster":"video/poster/07_Airship_Harbor.jpg","sha256":"17a03cd769e3ed53e1b6b49a9f77518d9e04657fe2cf3200456ee5a95960692d"},{"id":"COOL50_042","title":"Coral Castle Turtle","video":"video/08_Coral_Castle_Turtle.mp4","poster":"video/poster/08_Coral_Castle_Turtle.jpg","sha256":"f1e6206bb89b8d1f183620f4e0f92ea749ba61760e6c37ce8506a6b4a19432b9"},{"id":"COOL50_046","title":"Under the Ice","video":"video/09_Under_the_Ice.mp4","poster":"video/poster/09_Under_the_Ice.jpg","sha256":"df4009d8705bbe94d74276f2ce5478f0520f3ebbb90cda9d27287335e6db0e64"},{"id":"COOL50_023","title":"The Sunken City","video":"video/10_The_Sunken_City.mp4","poster":"video/poster/10_The_Sunken_City.jpg","sha256":"57b634d0d73c72e3ab59ede4611bd64f18cf99c15c41bad29a419f2a24730060"},{"id":"SUNLIT_WOMAN","title":"Sunlit Portrait","video":"video/11_Sunlit_Portrait.mp4","poster":"video/poster/11_Sunlit_Portrait.jpg","sha256":"d7302edcf3af15f6ed483b3a5dd019ead32a9b7a89c7b03826c06a677c27c9b2"},{"id":"COOL50_016","title":"Temple in the Clouds","video":"video/12_Temple_in_the_Clouds.mp4","poster":"video/poster/12_Temple_in_the_Clouds.jpg","sha256":"9745a36763c169643ce1621c8a5f7b639bb89c838dd8989c4e9a3abac8d21b59"}],"comparisons":[{"id":"subject_motion_07","title":"Dancer","prompt":"An adult dancer in a deep blue flowing skirt makes one slow turn on a wooden studio floor, then settles into a balanced pose. Tall windows cast broad bands of afternoon light. Full-body framing with a gentle camera arc, one continuous shot.","detail":false,"methods":[{"key":"dense","label":"Dense H3","video":"video/13_Dancer_Dense_H3.mp4","poster":"video/poster/13_Dancer_Dense_H3.jpg","sha256":"9392661d9019b4d655c1748a03bb899f503f971e5cc46425fbb47b47b789b734","frames":124,"fps":"24/1"},{"key":"vsa","label":"VSA","video":"video/14_Dancer_VSA.mp4","poster":"video/poster/14_Dancer_VSA.jpg","sha256":"826b36fa04762c3acaff6d5e76392a9f3b94f67d81ba088456ba4d372465369a","frames":124,"fps":"24/1"},{"key":"sol","label":"Sol-H3","video":"video/15_Dancer_Sol_H3.mp4","poster":"video/poster/15_Dancer_Sol_H3.jpg","sha256":"4bcdabde236d20bb4723c0773f593a9780e32a538ab0c205e20b96f52556009b","frames":121,"fps":"24/1"},{"key":"vdn","label":"VDN","video":"video/16_Dancer_VDN.mp4","poster":"video/poster/16_Dancer_VDN.jpg","sha256":"f328f14268b28713c4e80badf555340f782af7a03dabada24df05b4b0eec4843","frames":124,"fps":"24/1"},{"key":"ours","label":"Ours","video":"video/17_Dancer_Ours.mp4","poster":"video/poster/17_Dancer_Ours.jpg","sha256":"95a0db4151e28dac68d787c5de0d130f0eac137b42f7ebf5381a13cc6a849754","frames":124,"fps":"24/1"}]},{"id":"PARROT_I2V_345F","title":"Parrot (I2V)","prompt":"","detail":true,"methods":[{"key":"dense","label":"Dense H3","video":"video/18_Parrot_Dense_H3.mp4","poster":"video/poster/18_Parrot_Dense_H3.jpg","sha256":"6d6257d1de31e231f0465a0ae03ea322e5ac83f74526452b2d0d3528fbf69605","frames":345,"fps":"24/1"},{"key":"vsa","label":"VSA","video":"video/19_Parrot_VSA.mp4","poster":"video/poster/19_Parrot_VSA.jpg","sha256":"7192b0674870013bf6ad6da92dd4709af772da3b68796ab5010b339030ba89ea","frames":345,"fps":"24/1"},{"key":"sol","label":"Sol-H3","video":"video/20_Parrot_Sol_H3.mp4","poster":"video/poster/20_Parrot_Sol_H3.jpg","sha256":"bdab1f52b833ab41f4a3b3efb2a89266110008f2e196cf9d8e0d407fc74cb1e9","frames":345,"fps":"24/1"},{"key":"vdn","label":"VDN","video":"video/21_Parrot_VDN.mp4","poster":"video/poster/21_Parrot_VDN.jpg","sha256":"0e43479a6a630308901cedf3dbae137e8b472456ec93fabc0aac70b1b40af0f2","frames":345,"fps":"24/1"},{"key":"ours","label":"Ours","video":"video/22_Parrot_Ours.mp4","poster":"video/poster/22_Parrot_Ours.jpg","sha256":"0cc4a17cc5346a28df60342ceb5e911272686dc2b0c4e77bd954bcf443fbd206","frames":345,"fps":"24/1"}]},{"id":"quality_semantics_04","title":"Fennec Fox","prompt":"A fennec fox sits on a wind-shaped sand dune, raises its large ears, and blinks as a thin veil of sand skims past. Warm golden light outlines its pale fur. Intimate low-angle close-up with distant dunes softly blurred, a single continuous shot.","detail":false,"methods":[{"key":"dense","label":"Dense H3","video":"video/23_Fennec_Fox_Dense_H3.mp4","poster":"video/poster/23_Fennec_Fox_Dense_H3.jpg","sha256":"34d23eae1ffe0ce991115ad5a642e31743f068cf9513bd4b3c86c5ed37595461","frames":124,"fps":"24/1"},{"key":"vsa","label":"VSA","video":"video/24_Fennec_Fox_VSA.mp4","poster":"video/poster/24_Fennec_Fox_VSA.jpg","sha256":"a1f96d7692c6f81e22be91c915544bbaa4b81dc23f3c07506d7822ece94eee67","frames":124,"fps":"24/1"},{"key":"sol","label":"Sol-H3","video":"video/25_Fennec_Fox_Sol_H3.mp4","poster":"video/poster/25_Fennec_Fox_Sol_H3.jpg","sha256":"681702f7c6f8afffbbe4e687fbfff6648da8b1c0c23ccc24237d854af53da191","frames":121,"fps":"24/1"},{"key":"vdn","label":"VDN","video":"video/26_Fennec_Fox_VDN.mp4","poster":"video/poster/26_Fennec_Fox_VDN.jpg","sha256":"6779423167276e1a4f8874f9eb5f9371e4321b70bbb1d6a91dc51eb73b0d1b6d","frames":124,"fps":"24/1"},{"key":"ours","label":"Ours","video":"video/27_Fennec_Fox_Ours.mp4","poster":"video/poster/27_Fennec_Fox_Ours.jpg","sha256":"dc1d6f68c38dc7c3bf9feef9329b23186b235082532577ebb733a366768d89ea","frames":124,"fps":"24/1"}]},{"id":"H3LONG20_19","title":"Iced Cookie","prompt":"Cinematic, close-up, the camera executes a slow push-in over a brightly patterned, multi-colored geometric tablecloth. In the center of the frame rests a plain, round baked cookie. To the right of the pastry sits a small white ceramic bowl filled with glossy, vibrant red icing. The visible hands and lower torso of a baker are framed in the shot, showing the person wearing a black-and-white striped cotton apron. Soft, warm directional light from an off-screen source to the left casts gentle shadows, highlighting the woven textures of the fabric and the liquid sheen of the icing. The baker's right hand holds a small, pointed wooden stick. With careful, deliberate movements, the baker brings the icing-coated tip of the stick down onto the cookie's surface and begins to apply the sweet glaze in a continuous circular motion. The hand gracefully guides the tool around, leaving a thick, perfectly formed swirl pattern of bright red icing expanding from the center toward the edge. As the intricate swirl is completed, the baker gently lifts the stick, causing a tiny thread of icing to stretch and break, while their left hand rests softly on the colorful tablecloth to stabilize the workspace.","detail":true,"methods":[{"key":"dense","label":"Dense H3","video":"video/28_Iced_Cookie_Dense_H3.mp4","poster":"video/poster/28_Iced_Cookie_Dense_H3.jpg","sha256":"2fd4b543d040dbe0183185a5e37613970dce3caf180bec2fc6d1f261043a54fc","frames":345,"fps":"24/1"},{"key":"vsa","label":"VSA","video":"video/29_Iced_Cookie_VSA.mp4","poster":"video/poster/29_Iced_Cookie_VSA.jpg","sha256":"b366edb419432a696667be56d1f4bf0f507f1e7d2a3c881faaf9f500f8579ad6","frames":345,"fps":"24/1"},{"key":"sol","label":"Sol-H3","video":"video/30_Iced_Cookie_Sol_H3.mp4","poster":"video/poster/30_Iced_Cookie_Sol_H3.jpg","sha256":"557ce7414065b4d9aef4053bdb28e536e4d3679689b8c5f6b53b13e1c1be1c42","frames":345,"fps":"24/1"},{"key":"vdn","label":"VDN","video":"video/31_Iced_Cookie_VDN.mp4","poster":"video/poster/31_Iced_Cookie_VDN.jpg","sha256":"5b6744a65dc3c14fc652b188375971ccb7cb82973611e96e062af0c76359d19d","frames":345,"fps":"24/1"},{"key":"ours","label":"Ours","video":"video/32_Iced_Cookie_Ours.mp4","poster":"video/poster/32_Iced_Cookie_Ours.jpg","sha256":"2f496dd1dc4424b56f37fa9d9c64b830cfaa18906431ce879c83995f4d2065ec","frames":345,"fps":"24/1"}]}]};
+window.SHOWCASE_ICONS = {"arrowDown":"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-arrow-down\" aria-hidden=\"true\"><path d=\"M12 5v14\"></path><path d=\"m19 12-7 7-7-7\"></path></svg>","arrowLeft":"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-arrow-left\" aria-hidden=\"true\"><path d=\"m12 19-7-7 7-7\"></path><path d=\"M19 12H5\"></path></svg>","arrowRight":"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-arrow-right\" aria-hidden=\"true\"><path d=\"M5 12h14\"></path><path d=\"m12 5 7 7-7 7\"></path></svg>","chevronDown":"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-down\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"></path></svg>","play":"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-play\" aria-hidden=\"true\"><polygon points=\"6 3 20 12 6 21 6 3\"></polygon></svg>","pause":"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-pause\" aria-hidden=\"true\"><rect x=\"14\" y=\"4\" width=\"4\" height=\"16\" rx=\"1\"></rect><rect x=\"6\" y=\"4\" width=\"4\" height=\"16\" rx=\"1\"></rect></svg>","replay":"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-rotate-ccw\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"></path><path d=\"M3 3v5h5\"></path></svg>","expand":"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-maximize2\" aria-hidden=\"true\"><polyline points=\"15 3 21 3 21 9\"></polyline><polyline points=\"9 21 3 21 3 15\"></polyline><line x1=\"21\" x2=\"14\" y1=\"3\" y2=\"10\"></line><line x1=\"3\" x2=\"10\" y1=\"21\" y2=\"14\"></line></svg>","close":"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-x\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"></path><path d=\"m6 6 12 12\"></path></svg>","volumeOff":"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-volume-x\" aria-hidden=\"true\"><path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\"></path><line x1=\"22\" x2=\"16\" y1=\"9\" y2=\"15\"></line><line x1=\"16\" x2=\"22\" y1=\"9\" y2=\"15\"></line></svg>","volumeOn":"<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-volume2\" aria-hidden=\"true\"><path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\"></path><path d=\"M16 9a5 5 0 0 1 0 6\"></path><path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\"></path></svg>"};
+(() => {
+  'use strict';
+  const data = window.SEE_DATA;
+  const icons = window.SHOWCASE_ICONS;
+  if (!data || !icons) return;
+  const $ = (id) => document.getElementById(id);
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const setIcon = (node, name) => { node.innerHTML = icons[name]; };
+  document.querySelectorAll('[data-icon]').forEach((node) => setIcon(node, node.dataset.icon));
+  const updateHeader = () => document.querySelector('.site-header').classList.toggle('scrolled', window.scrollY > 24);
+  updateHeader();
+  window.addEventListener('scroll', updateHeader, { passive: true });
+  if (reducedMotion) document.querySelector('.hero-video').pause();
+
+  const gallery = $('showcase-grid');
+  const dialog = $('video-dialog');
+  const dialogVideo = $('dialog-video');
+  const galleryVideos = [];
+  const groups = [];
+  let lastViewerButton = null;
+  let playbackRate = 1;
+
+  const galleryObserver = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
+    entries.forEach(({ target, isIntersecting }) => {
+      if (!target.src && isIntersecting) target.src = target.dataset.src;
+      if (isIntersecting && !reducedMotion && !dialog.open && !document.hidden) target.play().catch(() => {});
+      else target.pause();
+    });
+  }, { rootMargin: '100px 0px', threshold: .05 }) : null;
+
+  const openVideo = (source, title, button) => {
+    lastViewerButton = button;
+    galleryVideos.forEach((video) => video.pause());
+    groups.forEach((group) => group.pause());
+    $('dialog-title').textContent = title;
+    dialogVideo.poster = source.poster;
+    dialogVideo.src = source.video;
+    dialogVideo.muted = false;
+    dialog.showModal();
+    dialogVideo.play().catch(() => {});
+  };
+
+  data.showcase.forEach((item) => {
+    const button = document.createElement('button');
+    button.className = 'showcase-tile'; button.type = 'button';
+    button.setAttribute('aria-label', `Play ${item.title}`); button.title = `Play ${item.title}`;
+    const video = document.createElement('video');
+    video.poster = item.poster; video.dataset.src = item.video; video.muted = true;
+    video.loop = true; video.playsInline = true; video.preload = 'none'; video.setAttribute('aria-hidden', 'true');
+    const shade = document.createElement('span'); shade.className = 'tile-shade';
+    const info = document.createElement('span'); info.className = 'tile-info';
+    const name = document.createElement('span'); name.className = 'tile-name'; name.textContent = item.title; info.append(name);
+    const play = document.createElement('span'); play.className = 'tile-play'; play.setAttribute('aria-hidden', 'true'); setIcon(play, 'play');
+    button.append(video, shade, info, play);
+    button.addEventListener('click', () => openVideo(item, item.title, button));
+    gallery.append(button); galleryVideos.push(video);
+    if (galleryObserver) galleryObserver.observe(video); else video.src = item.video;
+  });
+  $('dialog-close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener('close', () => {
+    dialogVideo.pause(); dialogVideo.removeAttribute('src'); dialogVideo.load();
+    if (lastViewerButton) lastViewerButton.focus({ preventScroll: true });
+    if (galleryObserver) galleryVideos.forEach((video) => { galleryObserver.unobserve(video); galleryObserver.observe(video); });
+    groups.forEach((group) => group.resume());
+  });
+
+  const table = $('matrix-table');
+  const methodOrder = ['dense', 'vsa', 'sol', 'vdn', 'ours'];
+  const formatTime = (seconds) => {
+    const value = Math.max(0, Math.floor(Number.isFinite(seconds) ? seconds : 0));
+    return `${Math.floor(value / 60)}:${String(value % 60).padStart(2, '0')}`;
+  };
+  const make = (tag, className, text) => {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
+    return element;
+  };
+  const iconButton = (name, label) => {
+    const button = make('button', 'icon-button row-button'); button.type = 'button';
+    button.setAttribute('aria-label', label); button.title = label; setIcon(button, name);
+    return button;
+  };
+  const waitForMetadata = (video) => new Promise((resolve, reject) => {
+    if (video.readyState >= 1 && Number.isFinite(video.duration)) { resolve(); return; }
+    const cleanup = () => { clearTimeout(timeout); video.removeEventListener('loadedmetadata', loaded); video.removeEventListener('error', failed); };
+    const loaded = () => { cleanup(); resolve(); };
+    const failed = () => { cleanup(); reject(new Error('video')); };
+    const timeout = setTimeout(() => { cleanup(); reject(new Error('timeout')); }, 20000);
+    video.addEventListener('loadedmetadata', loaded, { once: true });
+    video.addEventListener('error', failed, { once: true });
+  });
+
+  function createGroup(item) {
+    const body = make('tbody', 'matrix-case');
+    const row = make('tr', 'matrix-video-row');
+    const caseName = make('th', 'matrix-case-name', item.title); caseName.scope = 'row'; row.append(caseName);
+    const videos = [];
+    methodOrder.forEach((key) => {
+      const method = item.methods.find((entry) => entry.key === key);
+      if (!method) throw new Error(`Missing ${key} for ${item.title}`);
+      const cell = make('td', 'matrix-video-cell');
+      const button = make('button', 'matrix-video-button'); button.type = 'button';
+      button.setAttribute('aria-label', `Open ${item.title}, ${method.label}`);
+      button.title = `Open ${item.title} · ${method.label}`;
+      const video = document.createElement('video');
+      video.poster = method.poster; video.dataset.src = method.video; video.muted = true;
+      video.playsInline = true; video.preload = 'none'; video.setAttribute('aria-hidden', 'true');
+      const expand = make('span', 'matrix-expand'); expand.setAttribute('aria-hidden', 'true'); setIcon(expand, 'expand');
+      button.append(video, expand); button.addEventListener('click', () => openVideo(method, `${item.title} · ${method.label}`, button));
+      cell.append(button); row.append(cell); videos.push(video);
+    });
+
+    const controlsRow = make('tr', 'matrix-control-row');
+    const controlsGutter = make('td', 'matrix-control-gutter'); controlsGutter.setAttribute('aria-hidden', 'true');
+    const controlsCell = make('td', 'matrix-control-cell'); controlsCell.colSpan = 5;
+    const controls = make('div', 'matrix-controls');
+    const play = iconButton('play', `Play ${item.title}`);
+    const replay = iconButton('replay', `Replay ${item.title}`);
+    const timeline = document.createElement('input'); timeline.className = 'matrix-seek'; timeline.type = 'range';
+    timeline.min = '0'; timeline.max = '1000'; timeline.step = '1'; timeline.value = '0';
+    timeline.setAttribute('aria-label', `${item.title} playback position`);
+    const timecode = make('span', 'matrix-time', '0:00 / 0:00');
+    const detail = make('button', 'matrix-text-button', 'Detail'); detail.type = 'button';
+    detail.hidden = !item.detail; detail.setAttribute('aria-pressed', 'false'); detail.title = `Toggle ${item.title} detail`;
+    const prompt = make('button', 'matrix-text-button', 'Prompt'); prompt.type = 'button'; prompt.setAttribute('aria-expanded', 'false'); prompt.hidden = !item.prompt;
+    const error = make('span', 'matrix-error', 'Video unavailable'); error.hidden = true; error.setAttribute('role', 'status');
+    controls.append(play, replay, timeline, timecode, detail, prompt, error); controlsCell.append(controls);
+    controlsRow.append(controlsGutter, controlsCell);
+    const promptRow = make('tr', 'matrix-prompt-row'); promptRow.hidden = true;
+    const promptGutter = make('td', 'matrix-control-gutter'); promptGutter.setAttribute('aria-hidden', 'true');
+    const promptCell = make('td', 'matrix-prompt-cell'); promptCell.colSpan = 5;
+    const promptText = make('p', '', item.prompt); promptCell.append(promptText); promptRow.append(promptGutter, promptCell);
+    body.append(row, controlsRow, promptRow); table.append(body);
+
+    const state = { visible:false, ready:false, loading:null, desired:false, userPaused:reducedMotion,
+      duration:0, leader:0, frame:0, starting:false };
+    const group = { body, row, videos, state, pause, resume, setVisible, setSpeed, requestPlay, requestPause };
+    function updateButton() {
+      const playing = state.desired && state.visible && (!state.ready || !videos[state.leader].paused);
+      setIcon(play, playing ? 'pause' : 'play');
+      const label = `${playing ? 'Pause' : 'Play'} ${item.title}`;
+      play.setAttribute('aria-label', label); play.title = label;
+    }
+    function drawProgress() {
+      const time = Math.min(videos[state.leader].currentTime || 0, state.duration || 0);
+      const fraction = state.duration > 0 ? time / state.duration : 0;
+      timeline.value = String(Math.round(fraction * 1000));
+      timeline.style.setProperty('--progress', `${fraction * 100}%`);
+      timecode.textContent = `${formatTime(time)} / ${formatTime(state.duration)}`;
+    }
+    function pause() {
+      videos.forEach((video) => video.pause());
+      if (state.frame) cancelAnimationFrame(state.frame);
+      state.frame = 0; updateButton();
+    }
+    function animate() {
+      if (!state.desired || !state.visible || !state.ready || dialog.open || document.hidden) { state.frame = 0; return; }
+      const leader = videos[state.leader]; const time = leader.currentTime;
+      if (state.duration && (time >= state.duration - .005 || leader.ended)) {
+        videos.forEach((video) => { video.currentTime = 0; });
+        videos.forEach((video) => video.play().catch(() => {}));
+      } else {
+        videos.forEach((video) => {
+          if (video !== leader && time < video.duration - .01) {
+            if (Math.abs(time - video.currentTime) > .1) video.currentTime = time;
+            if (video.paused) video.play().catch(() => {});
+          }
+        });
+      }
+      drawProgress(); state.frame = requestAnimationFrame(animate);
+    }
+    function ensureReady() {
+      if (state.ready) return Promise.resolve();
+      if (state.loading) return state.loading;
+      error.hidden = true;
+      const pending = videos.map((video) => {
+        if (video.readyState >= 1 && Number.isFinite(video.duration)) return Promise.resolve();
+        const metadata = waitForMetadata(video);
+        video.preload = 'metadata'; video.src = video.dataset.src; video.load();
+        return metadata;
+      });
+      state.loading = Promise.all(pending).then(() => {
+        state.duration = Math.max(...videos.map((video) => video.duration));
+        state.leader = videos.findIndex((video) => video.duration === state.duration);
+        if (!Number.isFinite(state.duration) || state.duration <= 0 || state.leader < 0) throw new Error('duration');
+        state.ready = true; drawProgress();
+      }).catch(() => {
+        state.desired = false; state.userPaused = true; state.loading = null;
+        controls.classList.add('has-error'); error.hidden = false;
+        updateButton();
+        throw new Error('Video unavailable');
+      });
+      return state.loading;
+    }
+    async function start() {
+      if (!state.desired || !state.visible || dialog.open || document.hidden || state.starting) return;
+      try { await ensureReady(); } catch (_) { return; }
+      if (!state.desired || !state.visible || dialog.open || document.hidden || state.starting) return;
+      state.starting = true;
+      const leader = videos[state.leader];
+      const time = leader.currentTime >= state.duration - .01 ? 0 : leader.currentTime;
+      videos.forEach((video) => { video.currentTime = Math.min(time, Math.max(0, video.duration - .01)); video.playbackRate = playbackRate; });
+      const result = await Promise.allSettled(videos.map((video) => video.play()));
+      state.starting = false;
+      if (!state.desired || !state.visible || dialog.open || document.hidden) { pause(); return; }
+      if (result.some((entry) => entry.status === 'rejected')) { state.desired = false; pause(); return; }
+      if (!state.frame) state.frame = requestAnimationFrame(animate);
+      updateButton();
+    }
+    function resume() { if (state.desired && state.visible) start(); }
+    function setVisible(value) {
+      state.visible = value;
+      if (value) {
+        if (!state.userPaused && !reducedMotion) state.desired = true;
+        if (state.desired) start();
+      } else pause();
+    }
+    function requestPlay() { state.userPaused = false; state.desired = true; updateButton(); if (state.visible) start(); }
+    function requestPause() { state.userPaused = true; state.desired = false; pause(); }
+    function setSpeed(value) { videos.forEach((video) => { video.playbackRate = value; }); }
+    play.addEventListener('click', () => {
+      if (state.desired && (!state.ready || !videos[state.leader].paused)) requestPause();
+      else requestPlay();
+    });
+    replay.addEventListener('click', () => {
+      state.userPaused = false; state.desired = true;
+      ensureReady().then(() => { videos.forEach((video) => { video.currentTime = 0; }); drawProgress(); start(); }).catch(() => {});
+    });
+    timeline.addEventListener('input', () => {
+      if (!state.ready) return;
+      const time = (Number(timeline.value) / 1000) * Math.max(0, state.duration - .01);
+      videos.forEach((video) => {
+        video.currentTime = Math.min(time, Math.max(0, video.duration - .01));
+        if (state.desired && state.visible && video.paused && time < video.duration - .01 && !dialog.open) video.play().catch(() => {});
+      });
+      drawProgress();
+    });
+    detail.addEventListener('click', () => {
+      const enabled = detail.getAttribute('aria-pressed') !== 'true';
+      detail.setAttribute('aria-pressed', String(enabled)); row.classList.toggle('detail', enabled);
+    });
+    prompt.addEventListener('click', () => {
+      const expanded = prompt.getAttribute('aria-expanded') === 'true';
+      prompt.setAttribute('aria-expanded', String(!expanded)); promptRow.hidden = expanded;
+    });
+    return group;
+  }
+
+  data.comparisons.forEach((item) => groups.push(createGroup(item)));
+  $('play-all').addEventListener('click', () => groups.forEach((group) => group.requestPlay()));
+  $('pause-all').addEventListener('click', () => groups.forEach((group) => group.requestPause()));
+  document.querySelectorAll('[data-matrix-speed]').forEach((button) => button.addEventListener('click', () => {
+    playbackRate = Number(button.dataset.matrixSpeed);
+    groups.forEach((group) => group.setSpeed(playbackRate));
+    document.querySelectorAll('[data-matrix-speed]').forEach((entry) => {
+      const active = entry === button; entry.classList.toggle('active', active); entry.setAttribute('aria-pressed', String(active));
+    });
+  }));
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      const group = groups.find((candidate) => candidate.row === entry.target);
+      if (group) group.setVisible(entry.isIntersecting);
+    }), { threshold: .1 });
+    groups.forEach((group) => observer.observe(group.row));
+  } else groups.forEach((group) => group.setVisible(true));
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) groups.forEach((group) => group.pause());
+    else groups.forEach((group) => group.resume());
+  });
+})();
+</script>
+</body>
+</html>
