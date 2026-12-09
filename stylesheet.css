@@ -456,6 +456,7 @@ h2 {
 }
 
 .paper-card-featured {
+  grid-template-columns: clamp(210px, 33%, 360px) minmax(0, 1fr);
   border-color: rgba(118, 102, 245, 0.2);
 }
 
@@ -491,18 +492,18 @@ h2 {
   transform: scale(1.045);
 }
 
-.media-label {
-  position: absolute;
-  right: 10px;
-  bottom: 10px;
-  padding: 5px 8px;
-  color: var(--ink);
-  border: 1px solid rgba(255, 255, 255, 0.75);
-  border-radius: 7px;
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(8px);
-  font-size: 10px;
-  font-weight: 800;
+.paper-card-featured .paper-media {
+  align-self: center;
+  min-height: 0;
+  padding: 5px;
+  aspect-ratio: auto;
+  background: white;
+}
+
+.paper-card-featured .paper-media img {
+  height: auto;
+  object-fit: contain;
+  transform: none;
 }
 
 .paper-body {
