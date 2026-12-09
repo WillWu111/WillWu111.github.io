@@ -568,28 +568,15 @@ h2 {
 }
 
 .paper-links a {
-  color: var(--lavender);
-}
-
-.paper-links a:hover {
-  color: #a14fd2;
-}
-
-.paper-links .project-link {
   padding: 5px 9px;
   color: white;
   border-radius: 7px;
   background: var(--ink);
 }
 
-.paper-links .project-link:hover {
-  color: white;
-  background: var(--lavender);
-}
-
-.link-divider {
-  color: #c5c7d3;
-  font-weight: 400;
+.paper-links a:hover,
+.paper-links a:focus-visible {
+  background: var(--soft-ink);
 }
 
 .paper-abstract {
