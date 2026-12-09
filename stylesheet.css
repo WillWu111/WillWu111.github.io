@@ -174,7 +174,6 @@ button:focus-visible {
 
 .eyebrow,
 .section-kicker,
-.paper-index,
 .experience-type {
   margin: 0;
   color: var(--lavender);
@@ -438,7 +437,7 @@ h2 {
 .paper-card {
   position: relative;
   display: grid;
-  grid-template-columns: 232px minmax(0, 1fr);
+  grid-template-columns: clamp(210px, 33%, 360px) minmax(0, 1fr);
   gap: 0;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -456,8 +455,11 @@ h2 {
 }
 
 .paper-card-featured {
-  grid-template-columns: clamp(210px, 33%, 360px) minmax(0, 1fr);
   border-color: rgba(118, 102, 245, 0.2);
+}
+
+.paper-card-wide-preview {
+  grid-template-columns: clamp(225px, 47%, 510px) minmax(0, 1fr);
 }
 
 .paper-card-featured::before {
@@ -471,59 +473,44 @@ h2 {
 }
 
 .paper-media {
-  position: relative;
   display: block;
-  min-height: 230px;
+  align-self: center;
   margin: 14px 0 14px 14px;
-  overflow: hidden;
+  padding: 5px;
   border-radius: 15px;
-  background: #e4e8f5;
+  background: white;
 }
 
 .paper-media img {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 350ms ease;
-}
-
-.paper-media:hover img {
-  transform: scale(1.045);
-}
-
-.paper-card-featured .paper-media {
-  align-self: center;
-  min-height: 0;
-  padding: 5px;
-  aspect-ratio: auto;
-  background: white;
-}
-
-.paper-card-featured .paper-media img {
   height: auto;
-  object-fit: contain;
-  transform: none;
 }
 
 .paper-body {
   padding: 25px 30px 24px;
 }
 
-.paper-index {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  margin-bottom: 14px;
-  color: var(--muted);
-  font-size: 10px;
+.paper-venue {
+  width: fit-content;
+  margin: 0 0 12px;
+  padding: 5px 10px;
+  color: var(--soft-ink);
+  border-radius: 7px;
+  background: #edf0f7;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.25;
 }
 
-.paper-index span {
-  display: inline-block;
-  width: 30px;
-  height: 1px;
-  background: var(--lavender);
+.paper-venue-eccv {
+  color: #5233a6;
+  background: #efe7ff;
+}
+
+.paper-venue-icml {
+  color: #075b58;
+  background: #dff3ef;
 }
 
 .paper-body h3 {
@@ -541,8 +528,7 @@ h2 {
   color: var(--lavender);
 }
 
-.authors,
-.venue {
+.authors {
   margin-bottom: 3px;
   color: var(--muted);
   font-size: 12px;
@@ -551,10 +537,6 @@ h2 {
 .authors strong {
   color: var(--ink);
   font-weight: 800;
-}
-
-.venue {
-  color: var(--soft-ink);
 }
 
 .paper-links {
@@ -710,12 +692,8 @@ h2 {
     right: 8%;
   }
 
-  .paper-card {
+  .paper-card-featured {
     grid-template-columns: 185px minmax(0, 1fr);
-  }
-
-  .paper-media {
-    min-height: 205px;
   }
 
   .paper-body {
@@ -804,8 +782,6 @@ h2 {
   }
 
   .paper-media {
-    min-height: 0;
-    aspect-ratio: 1.8;
     margin: 10px 10px 0;
   }
 
